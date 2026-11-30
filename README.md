@@ -195,3 +195,10 @@ docker compose up -d --no-deps app
 单机资源占用：GitLab 3.5G + Jenkins 1G + registry 0.1G ≈ 4.6G。
 
 > 注意：CI 负载的瓶颈通常是**磁盘 IOPS**，不是 CPU 或内存。`npm ci` 写几万个小文件，普通云盘（ESSD PL0，2120 IOPS）会被打满导致整机假死。选机器时先看 IOPS 上限。
+
+---
+
+## License
+
+MIT
+
