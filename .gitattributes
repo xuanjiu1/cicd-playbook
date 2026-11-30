@@ -1,0 +1,8 @@
+# 强制 shell 脚本用 LF 换行
+# 不加的话 Windows 下提交会把 LF 转成 CRLF，clone 到 Linux 执行时报
+# bad interpreter: /usr/bin/env bash^M
+*.sh        text eol=lf
+Jenkinsfile text eol=lf
+Dockerfile  text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf

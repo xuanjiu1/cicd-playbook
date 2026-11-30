@@ -1,0 +1,107 @@
+# 示例应用编排（docker compose）
+#
+# 对应流水线 Deploy 阶段的目标机侧配置。
+# 关键点：app 用【镜像】而非 build —— 业务机上不构建，只 pull，
+#         这样构建消耗的 CPU/IO 都留在 CI 机，不会拖垮生产。
+#
+# 用法：
+#   cp .env.example .env    # 填 APP_IMAGE、数据库密码等
+#   docker compose up -d mysql redis
+#   docker compose up -d app
+
+name: app
+
+services:
+
+  app:
+    # 由 deploy.sh 动态改写：每次部署把这里换成 仓库/应用:commit-sha
+    image: ${APP_IMAGE:-app:latest}
+
+    restart: unless-stopped
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      TZ: Asia/Shanghai
+
+      # 容器间通信用服务名，不要写 127.0.0.1（那是容器自己）
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-app}
+      MYSQL_USER: ${MYSQL_USER:-app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请在 .env 中设置}
+
+      REDIS_URL: redis://redis:6379
+
+      # 生产必须换成随机长串，否则任何人都能伪造登录令牌
+      APP_SECRET: ${APP_SECRET:?请在 .env 中设置}
+
+    # 只 expose 不 publish：应用不直接对外，所有流量经 nginx
+    expose:
+      - "3000"
+
+    volumes:
+      # 用户上传的文件必须挂出来，否则重建容器（发版）就全丢了
+      - uploads-data:/app/public/uploads
+
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max-connections=200
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 .env 中设置}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-app}
+      MYSQL_USER: ${MYSQL_USER:-app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请在 .env 中设置}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  mysql-data:
+  redis-data:
+  uploads-data:

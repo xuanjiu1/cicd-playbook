@@ -1,0 +1,5 @@
+.env
+node_modules/
+*.log
+.build-tag
+last_good_tag.txt
