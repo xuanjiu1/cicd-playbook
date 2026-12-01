@@ -35,7 +35,9 @@
 └── docs/
     ├── from-zero.md        从零配置全流程（11 章，每步带验证点）
     ├── pitfalls.md         12 个实际踩过的坑（现象/根因/诊断/解法）
-    └── standard.md         企业标准 9 要素对照与差距分析
+    ├── standard.md         企业标准 9 要素对照与差距分析
+    ├── cases.md            3 个完整排查案例（面试可直接讲）
+    └── interview-cheatsheet.html   面试速记卡（A4 单页，可打印）
 ```
 
 ---
@@ -158,6 +160,8 @@ docker compose up -d --no-deps app
 | [docs/from-zero.md](docs/from-zero.md) | 第一次搭建，从开机器开始照着做 |
 | [docs/pitfalls.md](docs/pitfalls.md) | 出问题了，先在这里查 |
 | [docs/standard.md](docs/standard.md) | 想知道「企业里标准的长什么样」，或准备面试 |
+| [docs/cases.md](docs/cases.md) | 准备面试，要能讲出「你遇到过什么问题、怎么解决的」 |
+| [docs/interview-cheatsheet.html](docs/interview-cheatsheet.html) | 面试前 5 分钟扫一眼，A4 可打印 |
 
 `docs/pitfalls.md` 里前四条是「看日志完全看不出原因」的那类，值得单独看：
 
